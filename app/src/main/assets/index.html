@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060a14" />
+  <title>Radio Haimana • DJ GOP Ovidiu Radio Live — GOP OVI SERVAR CAST</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --panel: #0f1629;
+      --inset: #080d1b;
+      --border: #1e293b;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --purple: #c084fc;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0f1c3a 0%, #050811 65%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px;
+    }
+    .container { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
+    .player-card {
+      background: rgba(15, 22, 41, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .brand-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: rgba(244, 63, 94, 0.2); border: 1px solid rgba(251, 113, 133, 0.6); color: #ffe4e6;
+    }
+    .live-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #f43f5e;
+      box-shadow: 0 0 10px #f43f5e; animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .organ-box {
+      margin-top: 16px;
+      background: var(--inset);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .organ-box.organ-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      margin: 0;
+      border-radius: 0;
+      background: #050811;
+      padding: 16px;
+    }
+    .organ-box.organ-fullscreen .viz-canvas {
+      height: calc(100vh - 95px);
+      flex: 1;
+    }
+    .organ-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-family: Consolas, monospace; font-size: 11px;
+    }
+    .organ-leds { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .led-item { display: flex; align-items: center; gap: 5px; }
+    .led-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .organ-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .organ-select {
+      background: #0f172a; border: 1px solid #334155; color: #cffafe;
+      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 700; max-width: 270px;
+    }
+    .organ-btn {
+      background: #0f172a; border: 1px solid #334155; color: #cffafe;
+      border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .organ-btn:hover { background: #1e293b; }
+    .viz-canvas {
+      width: 100%; height: 126px; border-radius: 10px;
+      background: #040711; border: 1px solid var(--border); display: block;
+    }
+    .freq-scale {
+      display: flex; justify-content: space-between;
+      font-family: Consolas, monospace; font-size: 10px; font-weight: 700; padding: 2px 6px;
+    }
+    .now-playing-box {
+      margin-top: 16px; background: var(--inset); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .np-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cyan); font-weight: 700; }
+    .np-title { font-size: 19px; font-weight: 800; margin-top: 6px; color: #ffffff; word-break: break-word; }
+    .controls-row { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .play-main-btn {
+      padding: 13px 26px; border-radius: 12px; border: 1px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(14, 165, 233, 0.18));
+      color: #cffafe; font-size: 16px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .play-main-btn:hover { background: rgba(34, 211, 238, 0.38); }
+    .vol-box {
+      flex: 1; min-width: 180px; display: flex; align-items: center; gap: 10px;
+      background: var(--inset); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+    }
+    input[type="range"] { flex: 1; accent-color: var(--cyan); cursor: pointer; }
+    .stream-feedback {
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; display: none; align-items: center; gap: 8px;
+    }
+    .stream-feedback.error {
+      display: flex; background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.55); color: #fecdd3;
+    }
+    .stream-feedback.warn {
+      display: flex; background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.5); color: #fde68a;
+    }
+    .meta-grid {
+      margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+    }
+    .meta-item {
+      background: var(--inset); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .meta-k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .meta-v { font-size: 13px; font-weight: 700; color: var(--emerald); margin-top: 3px; font-family: Consolas, monospace; word-break: break-all; }
+    .admin-panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .admin-toggle {
+      width: 100%; text-align: left; background: none; border: none; color: var(--amber);
+      font-weight: 700; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between;
+    }
+    .admin-body { margin-top: 12px; display: none; flex-direction: column; gap: 10px; }
+    .admin-body.open { display: flex; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    input.txt {
+      width: 100%; padding: 8px 10px; border-radius: 8px; background: var(--inset);
+      border: 1px solid #334155; color: var(--text); font-size: 12px;
+    }
+    .btn-sm {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--emerald);
+      background: rgba(52, 211, 153, 0.18); color: #d1fae5; font-weight: 700; cursor: pointer; font-size: 12px;
+    }
+    .links-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .link-action-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .link-action-btn:hover { transform: translateY(-1px); }
+    .chat-btn {
+      border: 1px solid var(--purple);
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.24), rgba(147, 51, 234, 0.14));
+      color: #f3e8ff;
+    }
+    .site-btn {
+      border: 1px solid var(--amber);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.14));
+      color: #fef3c7;
+    }
+    .history-box {
+      margin-top: 14px; background: var(--inset); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      max-height: 148px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .history-row-item {
+      padding: 4px 6px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(30, 41, 59, 0.8);
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="player-card">
+      <div class="brand-row">
+        <div>
+          <h1 id="station-title" style="margin:0;font-size:21px;color:#fde68a;">DJ GOP Ovidiu</h1>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">Transmisie Directă prin <strong>GOP OVI SERVAR CAST</strong> • Domenii: <strong style="color:#67e8f9;">haimanaradio.home.ro</strong> &amp; <strong style="color:#34d399;">haimanaradio.go.ro</strong></div>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span id="live-status-label">ON AIR • RADIO HAIMANA</span>
+        </div>
+      </div>
+
+      <div id="listener-organ-box" class="organ-box">
+        <div class="organ-top">
+          <div class="organ-leds">
+            <div class="led-item">
+              <span id="led-bass" class="led-dot" style="background:rgba(244,63,94,0.3);border:1px solid #fb7185;"></span>
+              <span style="color:#94a3b8;">BASS</span>
+              <strong id="val-bass" style="color:#fda4af;">0%</strong>
+            </div>
+            <div class="led-item">
+              <span id="led-mid" class="led-dot" style="background:rgba(16,185,129,0.3);border:1px solid #34d399;"></span>
+              <span style="color:#94a3b8;">MID</span>
+              <strong id="val-mid" style="color:#6ee7b7;">0%</strong>
+            </div>
+            <div class="led-item">
+              <span id="led-high" class="led-dot" style="background:rgba(34,211,238,0.3);border:1px solid #22d3ee;"></span>
+              <span style="color:#94a3b8;">HIGH</span>
+              <strong id="val-high" style="color:#67e8f9;">0%</strong>
+            </div>
+            <span id="organ-sync-badge" style="padding:2px 7px;border-radius:6px;font-size:9px;font-weight:800;background:rgba(15,23,42,0.9);border:1px solid #334155;color:#94a3b8;">● STANDBY</span>
+          </div>
+          <div class="organ-controls">
+            <select id="organ-mode-select" class="organ-select" title="Alege modul orgii de lumini"></select>
+            <button type="button" class="organ-btn" onclick="cycleOrganMode(-1)" title="Modul anterior">◀</button>
+            <button type="button" class="organ-btn" onclick="cycleOrganMode(1)" title="Modul următor">▶</button>
+            <button id="btn-organ-full" type="button" class="organ-btn" onclick="toggleOrganFullscreen()" title="Mărește orga pe tot ecranul">⬜</button>
+          </div>
+        </div>
+        <canvas id="listener-viz" class="viz-canvas"></canvas>
+        <div class="freq-scale">
+          <span style="color:#fb7185;">20Hz</span>
+          <span style="color:#fbbf24;">150Hz</span>
+          <span style="color:#34d399;">500Hz</span>
+          <span style="color:#22d3ee;">2kHz</span>
+          <span style="color:#818cf8;">8kHz</span>
+          <span style="color:#e879f9;">20kHz</span>
+        </div>
+      </div>
+
+      <div class="now-playing-box">
+        <div class="np-label">🎵 Acum pe post (Radio Haimana — Now Playing):</div>
+        <div class="np-title" id="now-playing-title">Radio Haimana • DJ GOP Ovidiu Studio — Emisie Live</div>
+      </div>
+
+      <div class="controls-row">
+        <button id="btn-play-radio" class="play-main-btn" onclick="toggleRadioStream()">▶ Ascultă Radio Haimana Live</button>
+        <div class="vol-box">
+          <span style="font-size:14px;">🔊</span>
+          <input id="radio-vol" type="range" min="0" max="100" value="95" oninput="setRadioVol(this.value)" />
+          <span id="radio-vol-txt" style="font-family:Consolas,monospace;font-size:12px;color:var(--cyan);width:38px;">95%</span>
+        </div>
+      </div>
+
+      <div class="links-row">
+        <button id="btn-open-chat" type="button" class="link-action-btn chat-btn" onclick="openRadioChatWindow()" title="Deschide chat-ul Radio Haimana într-o pagină nouă (https://haimanaradio.go.ro/chat / https://haimanaradio.home.ro/chat)">
+          <span>💬 Chat Radio Haimana</span>
+          <span id="chat-host-tag" style="font-family:Consolas,monospace;font-size:10px;opacity:0.85;">.go.ro/chat</span>
+        </button>
+        <button id="btn-open-site" type="button" class="link-action-btn site-btn" onclick="openHaimanaWebSite()" title="Deschide site-ul web Haimana Radio cu comutare automată între https://haimanaradio.go.ro și https://haimanaradio.home.ro">
+          <span>🌐 Site Haimana Radio</span>
+          <span id="site-host-tag" style="font-family:Consolas,monospace;font-size:10px;opacity:0.85;">.go.ro</span>
+        </button>
+      </div>
+
+      <div id="stream-feedback" class="stream-feedback" role="status" aria-live="polite"></div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-k">Ascultători Conectați</div>
+          <div class="meta-v" id="meta-listeners">0 / 500</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-k">Calitate Audio</div>
+          <div class="meta-v" id="meta-bitrate" style="color:var(--cyan);">320 kbps Stereo</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-k">Domenii &amp; Stream</div>
+          <div class="meta-v" id="meta-stream-url" style="font-size:11px;color:var(--amber);">https://haimanaradio.go.ro/live</div>
+        </div>
+      </div>
+
+      <div class="history-box">
+        <div style="font-size:11px;font-weight:700;color:var(--purple);text-transform:uppercase;">📜 Ultimele piese difuzate pe Radio Haimana:</div>
+        <div id="recent-songs-list" class="history-list">
+          <div style="color:var(--muted);">Radio Haimana • DJ GOP Ovidiu Studio — gata de emisie pe .home.ro și .go.ro</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <button class="admin-toggle" onclick="document.getElementById('admin-body').classList.toggle('open')">
+        <span>⚙️ Setări Conexiune Stream &amp; GOP OVI SERVAR CAST (.home.ro / .go.ro)</span>
+        <span>▼</span>
+      </button>
+      <div id="admin-body" class="admin-body">
+        <div class="grid-2">
+          <div>
+            <label>URL Stream Audio (Domeniul .home.ro sau .go.ro)</label>
+            <input id="inp-stream-url" class="txt" value="https://haimanaradio.go.ro/live" />
+          </div>
+          <div>
+            <label>URL Stream Alternativ (.go.ro / .home.ro)</label>
+            <input id="inp-alt-stream-url" class="txt" value="https://haimanaradio.home.ro/live" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>URL API Status Server (/api/status)</label>
+            <input id="inp-status-url" class="txt" value="https://haimanaradio.go.ro/api/status" />
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm" onclick="applyStreamUrls()">💾 Aplică Adresa Stream</button>
+            <button class="btn-sm" style="border-color:var(--cyan);color:#cffafe;" onclick="usePresetStream('https://haimanaradio.home.ro/live')">🌐 .home.ro</button>
+            <button class="btn-sm" style="border-color:var(--amber);color:#fde68a;" onclick="usePresetStream('https://haimanaradio.go.ro/live')">🌐 .go.ro</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="public-radio-audio" preload="none" crossorigin="anonymous" playsinline webkit-playsinline></audio>
+
+  <script>
+
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    let audioEl = document.getElementById('public-radio-audio');
+    const playBtn = document.getElementById('btn-play-radio');
+    const feedbackEl = document.getElementById('stream-feedback');
+
+    let isPlaying = false;
+    let userManuallyStopped = false;
+    let isInternalPause = false;
+    let isConnecting = false;
+    let connectSeq = 0;
+    let streamCorsActive = false;
+    let visualizerInitialized = false;
+    let audioCtx = null, analyser = null, analyserL = null, analyserR = null;
+    let dataArr = null, timeArr = null, timeArrL = null, timeArrR = null;
+    let recentSongs = [];
+    let lastRenderedHistoryHtml = '';
+    let streamReconnectTimer = null;
+    let wakeLockSentinel = null;
+    let organRafId = null;
+    let isPollingStatus = false;
+    let lastNotifiedPlaying = null;
+    let lastNotifiedTitle = '';
+
+    const DEFAULT_STREAM_URL = 'https://haimanaradio.go.ro/live';
+    const DEFAULT_ALT_STREAM_URL = 'https://haimanaradio.home.ro/live';
+    const DEFAULT_STATUS_URL = 'https://haimanaradio.go.ro/api/status';
+
+    function upgradeToHttpsIfNeeded(u) {
+      if (!u || typeof u !== 'string') return '';
+      let trimmed = u.trim();
+      if (!trimmed) return '';
+      const isHaimana = /haimanaradio\.(home|go)\.ro/i.test(trimmed);
+      const isHttpsPage = window.location && window.location.protocol === 'https:';
+      if (trimmed.startsWith('http://') && (isHaimana || isHttpsPage)) {
+        trimmed = 'https://' + trimmed.slice(7);
+      }
+      // Caddy servește HTTPS pe portul standard 443 (fără :8000)
+      if (isHaimana && trimmed.startsWith('https://')) {
+        trimmed = trimmed.replace(/(haimanaradio\.(?:home|go)\.ro):8000(?=\/|$)/i, '$1');
+      }
+      return trimmed;
+    }
+
+    function normalizeListenerUrl(u, fallback) {
+      if (!u || typeof u !== 'string') return fallback;
+      let trimmed = u.trim();
+      if (!trimmed || trimmed.includes('localhost') || trimmed.includes('127.0.0.1')) return fallback;
+      trimmed = upgradeToHttpsIfNeeded(trimmed);
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return fallback;
+        return parsed.href;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    let streamUrl = normalizeListenerUrl(safeStorageGet('gop_listener_stream_url'), DEFAULT_STREAM_URL);
+    let altStreamUrl = normalizeListenerUrl(safeStorageGet('gop_listener_alt_stream_url'), DEFAULT_ALT_STREAM_URL);
+    let statusUrl = normalizeListenerUrl(safeStorageGet('gop_listener_status_url'), DEFAULT_STATUS_URL);
+    safeStorageSet('gop_listener_stream_url', streamUrl);
+    safeStorageSet('gop_listener_alt_stream_url', altStreamUrl);
+    safeStorageSet('gop_listener_status_url', statusUrl);
+
+    document.getElementById('inp-stream-url').value = streamUrl;
+    document.getElementById('inp-alt-stream-url').value = altStreamUrl;
+    document.getElementById('inp-status-url').value = statusUrl;
+    document.getElementById('meta-stream-url').textContent = streamUrl;
+    audioEl.volume = 0.95;
+
+    function setStreamFeedback(type, message) {
+      if (!message) {
+        feedbackEl.className = 'stream-feedback';
+        feedbackEl.textContent = '';
+        return;
+      }
+      feedbackEl.className = `stream-feedback ${type}`;
+      feedbackEl.textContent = message;
+    }
+
+    function isValidHttpUrl(val) {
+      if (!val || typeof val !== 'string') return false;
+      try {
+        const u = new URL(val.trim());
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function usePresetStream(url) {
+      document.getElementById('inp-stream-url').value = url;
+      try {
+        const u = new URL(url);
+        document.getElementById('inp-status-url').value = `${u.origin}/api/status`;
+      } catch (_) {}
+      applyStreamUrls();
+    }
+
+    function applyStreamUrls() {
+      const rawStream = upgradeToHttpsIfNeeded(document.getElementById('inp-stream-url').value);
+      const rawAlt = upgradeToHttpsIfNeeded(document.getElementById('inp-alt-stream-url').value);
+      const rawStatus = upgradeToHttpsIfNeeded(document.getElementById('inp-status-url').value);
+
+      if (!isValidHttpUrl(rawStream)) {
+        setStreamFeedback('error', '⚠️ Introdu un URL valid de stream (ex: https://haimanaradio.go.ro/live).');
+        return;
+      }
+      if (rawAlt && !isValidHttpUrl(rawAlt)) {
+        setStreamFeedback('error', '⚠️ URL-ul alternativ de stream este invalid.');
+        return;
+      }
+      if (rawStatus && !isValidHttpUrl(rawStatus)) {
+        setStreamFeedback('error', '⚠️ URL-ul API Status este invalid.');
+        return;
+      }
+
+      streamUrl = rawStream;
+      altStreamUrl = rawAlt || DEFAULT_ALT_STREAM_URL;
+      statusUrl = rawStatus || `${new URL(rawStream).origin}/api/status`;
+
+      document.getElementById('inp-stream-url').value = streamUrl;
+      document.getElementById('inp-alt-stream-url').value = altStreamUrl;
+      document.getElementById('inp-status-url').value = statusUrl;
+      safeStorageSet('gop_listener_stream_url', streamUrl);
+      safeStorageSet('gop_listener_alt_stream_url', altStreamUrl);
+      safeStorageSet('gop_listener_status_url', statusUrl);
+      document.getElementById('meta-stream-url').textContent = streamUrl;
+      setStreamFeedback('', '');
+      if (isPlaying) connectAndPlayRadio();
+      pollServerStatus();
+    }
+
+    function setRadioVol(val) {
+      audioEl.volume = Math.max(0, Math.min(1, Number(val) / 100));
+      document.getElementById('radio-vol-txt').textContent = `${val}%`;
+    }
+
+    async function requestWakeLockSafe() {
+      if (!('wakeLock' in navigator) || !isPlaying || document.hidden) return;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      } catch (_) {}
+    }
+
+    function releaseWakeLockSafe() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    }
+
+    function notifyAndroidBackgroundService(playing, songTitle) {
+      const stateBool = !!playing;
+      const cleanTitle = String(songTitle || 'Radio Haimana • Emisie Live');
+      if (lastNotifiedPlaying === stateBool && lastNotifiedTitle === cleanTitle) return;
+      lastNotifiedPlaying = stateBool;
+      lastNotifiedTitle = cleanTitle;
+      try {
+        if (window.AndroidRadioBridge && typeof window.AndroidRadioBridge.setPlaying === 'function') {
+          window.AndroidRadioBridge.setPlaying(stateBool, cleanTitle);
+        }
+      } catch (_) {}
+    }
+
+    function updateMediaSessionMetadata(songTitle, force = false) {
+      const cleanTitle = String(songTitle || 'Radio Haimana • Emisie Live');
+      if (!force && lastNotifiedPlaying === isPlaying && lastNotifiedTitle === cleanTitle) return;
+      notifyAndroidBackgroundService(isPlaying, cleanTitle);
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: cleanTitle,
+          artist: 'DJ GOP Ovidiu • GOP OVI SERVAR CAST',
+          album: 'Radio Haimana Live'
+        });
+        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+        navigator.mediaSession.setActionHandler('play', () => {
+          userManuallyStopped = false;
+          if (!isPlaying) connectAndPlayRadio();
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (isPlaying) stopRadioManually();
+        });
+        navigator.mediaSession.setActionHandler('stop', () => {
+          if (isPlaying) stopRadioManually();
+        });
+      } catch (_) {}
+    }
+
+    function destroyAudioContext() {
+      visualizerInitialized = false;
+      analyser = null;
+      analyserL = null;
+      analyserR = null;
+      dataArr = null;
+      timeArr = null;
+      timeArrL = null;
+      timeArrR = null;
+      if (audioCtx) {
+        try {
+          audioCtx.onstatechange = null;
+          if (audioCtx.state !== 'closed') audioCtx.close().catch(() => {});
+        } catch (_) {}
+        audioCtx = null;
+      }
+    }
+
+    // Recreează elementul <audio> atunci când trecem de la un stream legat de AudioContext (CORS)
+    // la un stream fără CORS, pentru a preveni tăierea sunetului (output zero) de către browser.
+    function resetAudioElementForNonCors() {
+      const oldVol = audioEl.volume;
+      isInternalPause = true;
+      try {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      } catch (_) {}
+      isInternalPause = false;
+      destroyAudioContext();
+
+      const fresh = document.createElement('audio');
+      fresh.id = 'public-radio-audio';
+      fresh.preload = 'none';
+      fresh.setAttribute('playsinline', '');
+      fresh.setAttribute('webkit-playsinline', '');
+      fresh.volume = oldVol;
+      if (audioEl.parentNode) {
+        audioEl.parentNode.replaceChild(fresh, audioEl);
+      }
+      audioEl = fresh;
+      attachAudioListeners(audioEl);
+    }
+
+    function ensureAudioContextUnlocked() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return false;
+        if (!audioCtx || audioCtx.state === 'closed') {
+          audioCtx = new Ctx({ latencyHint: 'playback' });
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function initVisualizerOnce() {
+      if (visualizerInitialized || !streamCorsActive) return;
+      visualizerInitialized = true;
+      try {
+        if (!ensureAudioContextUnlocked()) { visualizerInitialized = false; return; }
+        const mediaSourceNode = audioCtx.createMediaElementSource(audioEl);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.35;
+        analyser.minDecibels = -85;
+        analyser.maxDecibels = -12;
+        dataArr = new Uint8Array(analyser.frequencyBinCount);
+        timeArr = new Uint8Array(analyser.fftSize);
+
+        const splitter = audioCtx.createChannelSplitter(2);
+        analyserL = audioCtx.createAnalyser();
+        analyserR = audioCtx.createAnalyser();
+        analyserL.fftSize = 256;
+        analyserR.fftSize = 256;
+        timeArrL = new Uint8Array(analyserL.fftSize);
+        timeArrR = new Uint8Array(analyserR.fftSize);
+
+        mediaSourceNode.connect(analyser);
+        mediaSourceNode.connect(splitter);
+        splitter.connect(analyserL, 0);
+        splitter.connect(analyserR, 1);
+        analyser.connect(audioCtx.destination);
+      } catch (_) {
+        destroyAudioContext();
+      }
+    }
+
+    function buildStreamAttemptUrls() {
+      const candidates = [streamUrl, altStreamUrl, DEFAULT_STREAM_URL, DEFAULT_ALT_STREAM_URL];
+      const unique = [];
+      for (const c of candidates) {
+        const clean = upgradeToHttpsIfNeeded(c);
+        if (clean && !unique.includes(clean)) unique.push(clean);
+      }
+      return unique;
+    }
+
+    async function tryPlayStreamUrl(baseUrl, useCors, timeoutMs = 6000) {
+      if (!useCors && visualizerInitialized) {
+        resetAudioElementForNonCors();
+      } else {
+        isInternalPause = true;
+        try { audioEl.pause(); } catch (_) {}
+        isInternalPause = false;
+      }
+      if (useCors) audioEl.setAttribute('crossorigin', 'anonymous');
+      else audioEl.removeAttribute('crossorigin');
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      audioEl.src = baseUrl + sep + 'nocache=' + Date.now();
+      audioEl.load();
+
+      let timerId = null;
+      const playPromise = audioEl.play();
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => {
+          isInternalPause = true;
+          try { audioEl.pause(); audioEl.removeAttribute('src'); audioEl.load(); } catch (_) {}
+          isInternalPause = false;
+          reject(new Error('Stream connection timeout'));
+        }, timeoutMs);
+      });
+      try {
+        await Promise.race([playPromise, timeoutPromise]);
+      } finally {
+        if (timerId) clearTimeout(timerId);
+      }
+    }
+
+    async function connectAndPlayRadio() {
+      clearTimeout(streamReconnectTimer);
+      const mySeq = ++connectSeq;
+      isConnecting = true;
+      userManuallyStopped = false;
+      setStreamFeedback('', '');
+      playBtn.textContent = '⏳ Se conectează la stream...';
+
+      const urls = buildStreamAttemptUrls();
+      for (const url of urls) {
+        if (mySeq !== connectSeq || userManuallyStopped) return false;
+        try {
+          await tryPlayStreamUrl(url, true);
+          if (mySeq !== connectSeq || userManuallyStopped) return false;
+          isPlaying = true;
+          isConnecting = false;
+          streamCorsActive = true;
+          streamUrl = url;
+          initVisualizerOnce();
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          document.getElementById('meta-stream-url').textContent = url;
+          playBtn.textContent = '⏸ Oprește Redarea';
+          setStreamFeedback('', '');
+          updateMediaSessionMetadata(document.getElementById('now-playing-title')?.textContent, true);
+          requestWakeLockSafe();
+          return true;
+        } catch (_) {
+          if (mySeq !== connectSeq || userManuallyStopped) return false;
+          try {
+            await tryPlayStreamUrl(url, false);
+            if (mySeq !== connectSeq || userManuallyStopped) return false;
+            isPlaying = true;
+            isConnecting = false;
+            streamCorsActive = false;
+            streamUrl = url;
+            document.getElementById('meta-stream-url').textContent = url;
+            playBtn.textContent = '⏸ Oprește Redarea';
+            setStreamFeedback('warn', '⚠️ Stream conectat fără antet CORS (sunetul merge direct, dar browserul blochează citirea frecvențelor). Adaugă «Access-Control-Allow-Origin *» în Caddy pentru ca orga de lumini să meargă real după muzică.');
+            updateMediaSessionMetadata(document.getElementById('now-playing-title')?.textContent, true);
+            requestWakeLockSafe();
+            return true;
+          } catch (__) {}
+        }
+      }
+      if (mySeq !== connectSeq) return false;
+      isConnecting = false;
+      isPlaying = false;
+      streamCorsActive = false;
+      playBtn.textContent = '▶ Ascultă Radio Haimana Live';
+      setStreamFeedback('error', '⚠️ Nu s-a putut stabili conexiunea HTTPS cu serverul Radio Haimana (.home.ro / .go.ro). Verifică dacă serverul de emisie și certificatul SSL sunt active.');
+      updateMediaSessionMetadata(document.getElementById('now-playing-title')?.textContent, true);
+      return false;
+    }
+
+    function stopRadioManually() {
+      connectSeq++;
+      clearTimeout(streamReconnectTimer);
+      isConnecting = false;
+      userManuallyStopped = true;
+      isPlaying = false;
+      streamCorsActive = false;
+      isInternalPause = true;
+      try {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      } catch (_) {}
+      isInternalPause = false;
+      playBtn.textContent = '▶ Ascultă Radio Haimana Live';
+      setStreamFeedback('', '');
+      releaseWakeLockSafe();
+      updateMediaSessionMetadata(document.getElementById('now-playing-title')?.textContent, true);
+    }
+
+    function scheduleReconnect(delayMs) {
+      if (!isPlaying || userManuallyStopped || isConnecting) return;
+      clearTimeout(streamReconnectTimer);
+      streamReconnectTimer = setTimeout(() => {
+        if (isPlaying && !userManuallyStopped && !isConnecting) {
+          connectAndPlayRadio();
+        }
+      }, delayMs);
+    }
+
+    function attachAudioListeners(el) {
+      el.addEventListener('error', () => {
+        if (el !== audioEl) return;
+        scheduleReconnect(2500);
+      });
+      el.addEventListener('stalled', () => {
+        if (el !== audioEl) return;
+        if (isPlaying && !userManuallyStopped && !isConnecting) {
+          clearTimeout(streamReconnectTimer);
+          streamReconnectTimer = setTimeout(() => {
+            if (el === audioEl && isPlaying && !userManuallyStopped && !isConnecting && audioEl.readyState < 2) {
+              connectAndPlayRadio();
+            }
+          }, 4500);
+        }
+      });
+      // Respectăm pauza externă (apel telefonic, căști deconectate, altă aplicație media)
+      el.addEventListener('pause', () => {
+        if (el !== audioEl || isInternalPause || isConnecting || userManuallyStopped) return;
+        if (isPlaying) {
+          isPlaying = false;
+          playBtn.textContent = '▶ Ascultă Radio Haimana Live';
+          releaseWakeLockSafe();
+          updateMediaSessionMetadata(document.getElementById('now-playing-title')?.textContent, true);
+        }
+      });
+    }
+    attachAudioListeners(audioEl);
+
+    async function toggleRadioStream() {
+      if (!isPlaying && !isConnecting) {
+        // Deblocăm AudioContext sincron în gestul utilizatorului (click), ca Chrome/Android să nu-l suspende
+        ensureAudioContextUnlocked();
+        await connectAndPlayRadio();
+      } else {
+        stopRadioManually();
+      }
+    }
+
+    function renderRecentTracksList(tracksArr) {
+      const listEl = document.getElementById('recent-songs-list');
+      if (!listEl || !Array.isArray(tracksArr) || !tracksArr.length) return;
+      const html = tracksArr.slice(0, 50).map((item, idx) => {
+        const rawTitle = typeof item === 'string' ? item : (item.title || item.song || '');
+        const rawTm = (typeof item === 'object' && item.time) ? item.time : new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+        return `<div class="history-row-item"><span style="color:var(--muted);font-family:Consolas,monospace;font-size:10px;">#${idx + 1}</span> <span style="color:var(--cyan);font-family:Consolas,monospace;">[${escapeHtml(rawTm)}]</span> ${escapeHtml(rawTitle)}</div>`;
+      }).join('');
+      if (html !== lastRenderedHistoryHtml) {
+        lastRenderedHistoryHtml = html;
+        listEl.innerHTML = html;
+      }
+    }
+
+    function getStatusCandidateUrls() {
+      const list = [];
+      const add = (u) => {
+        const clean = upgradeToHttpsIfNeeded(u);
+        if (clean && !list.includes(clean)) list.push(clean);
+      };
+      add(statusUrl);
+      try { add(`${new URL(streamUrl).origin}/api/status`); } catch (_) {}
+      try { add(`${new URL(altStreamUrl).origin}/api/status`); } catch (_) {}
+      add(DEFAULT_STATUS_URL);
+      add('https://haimanaradio.home.ro/api/status');
+      return list;
+    }
+
+    async function pollServerStatus() {
+      if (isPollingStatus) return;
+      isPollingStatus = true;
+      try {
+        const candidates = getStatusCandidateUrls();
+        for (const candidate of candidates) {
+          try {
+            const sep = candidate.includes('?') ? '&' : '?';
+            const res = await fetchWithTimeout(candidate + sep + 't=' + Date.now(), { cache: 'no-store' }, 3500);
+            if (!res.ok) continue;
+            const st = await res.json();
+            statusUrl = candidate;
+            document.getElementById('inp-status-url').value = candidate;
+            safeStorageSet('gop_listener_status_url', candidate);
+
+            if (Array.isArray(st.streamUrls) && st.streamUrls.length) {
+              // Nu suprascriem URL-ul principal HTTPS (.go.ro) cu http://...:8000 raportat intern de server
+              const firstAlt = upgradeToHttpsIfNeeded(st.streamUrls.find(u => upgradeToHttpsIfNeeded(u) !== streamUrl) || '');
+              if (firstAlt && !altStreamUrl) {
+                altStreamUrl = firstAlt;
+                document.getElementById('inp-alt-stream-url').value = altStreamUrl;
+                safeStorageSet('gop_listener_alt_stream_url', altStreamUrl);
+              }
+            }
+            if (st.serverName && st.serverName.trim().toLowerCase() !== 'no name') {
+              document.getElementById('station-title').textContent = st.serverName;
+            }
+            if (st.currentSong) {
+              document.getElementById('now-playing-title').textContent = st.currentSong;
+              updateMediaSessionMetadata(st.currentSong);
+            }
+            const serverHistory = (Array.isArray(st.history) && st.history.length)
+              ? st.history
+              : ((Array.isArray(st.recentTracks) && st.recentTracks.length) ? st.recentTracks : null);
+            if (serverHistory) {
+              recentSongs = serverHistory.slice(0, 50).map(item =>
+                typeof item === 'string'
+                  ? { title: item, time: new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' }) }
+                  : { title: item.title || item.song || '', time: item.time || '' }
+              ).filter(item => item.title && String(item.title).trim().length > 0);
+              renderRecentTracksList(recentSongs);
+            } else if (st.currentSong && recentSongs[0]?.title !== st.currentSong) {
+              recentSongs.unshift({ title: st.currentSong, time: new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' }) });
+              if (recentSongs.length > 50) recentSongs.length = 50;
+              renderRecentTracksList(recentSongs);
+            }
+            document.getElementById('meta-listeners').textContent = `${st.listenersCount ?? 0} / ${st.maxListeners ?? 500}`;
+            const aq = (st.audioQuality && typeof st.audioQuality === 'object') ? st.audioQuality : {};
+            const rawFormat = aq.audioFormat || st.audioFormat || 'MP3';
+            const rawBitrate = aq.bitrate || st.bitrate || '192';
+            const rawChannels = aq.channels !== undefined ? aq.channels : st.channels;
+            const chTxt = String(rawChannels) === '1' ? 'Mono' : 'Stereo';
+            document.getElementById('meta-bitrate').textContent = `${rawBitrate} kbps ${rawFormat} ${chTxt}`.trim();
+            const lbl = document.getElementById('live-status-label');
+            const isConnected = st.sourceConnected !== undefined ? !!st.sourceConnected : true;
+            if (lbl) lbl.textContent = isConnected ? 'ON AIR • RADIO HAIMANA' : 'SERVER ACTIV (STANDBY)';
+            return;
+          } catch (_) {}
+        }
+      } finally {
+        isPollingStatus = false;
+      }
+    }
+
+    setInterval(() => {
+      if (!document.hidden) pollServerStatus();
+    }, 3000);
+    setInterval(() => {
+      if (document.hidden && isPlaying) pollServerStatus();
+    }, 15000);
+    pollServerStatus();
+
+    const CHAT_URLS = [
+      'https://haimanaradio.go.ro/chat',
+      'https://haimanaradio.home.ro/chat'
+    ];
+    const WEB_SITE_URLS = [
+      'https://haimanaradio.go.ro',
+      'https://haimanaradio.home.ro'
+    ];
+
+    async function probeReachableUrl(url, timeoutMs = 1800) {
+      try {
+        await fetchWithTimeout(url, { mode: 'no-cors', cache: 'no-store' }, timeoutMs);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function resolveWorkingUrl(candidates) {
+      for (const candidate of candidates) {
+        const ok = await probeReachableUrl(candidate, 1800);
+        if (ok) return candidate;
+      }
+      return candidates[0];
+    }
+
+    function openExternalLinkSafe(url) {
+      try {
+        if (window.AndroidRadioBridge && typeof window.AndroidRadioBridge.openExternalUrl === 'function') {
+          window.AndroidRadioBridge.openExternalUrl(url);
+          return;
+        }
+      } catch (_) {}
+      const opened = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!opened) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+    }
+
+    function startOrganLoop() {
+      if (organRafId !== null) return;
+      organRafId = requestAnimationFrame(drawOrgan);
+    }
+
+    function stopOrganLoop() {
+      if (organRafId !== null) {
+        cancelAnimationFrame(organRafId);
+        organRafId = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopOrganLoop();
+      } else {
+        startOrganLoop();
+        if (isPlaying && !userManuallyStopped) {
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          requestWakeLockSafe();
+        }
+      }
+    });
+    window.addEventListener('focus', () => {
+      startOrganLoop();
+      if (isPlaying && !userManuallyStopped) {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        requestWakeLockSafe();
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      startOrganLoop();
+    });
+
+    function stopAllPlaybackOnExit() {
+      connectSeq++;
+      clearTimeout(streamReconnectTimer);
+      isConnecting = false;
+      userManuallyStopped = true;
+      isPlaying = false;
+      streamCorsActive = false;
+      stopOrganLoop();
+      isInternalPause = true;
+      try {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      } catch (_) {}
+      isInternalPause = false;
+      destroyAudioContext();
+      releaseWakeLockSafe();
+      try {
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'none';
+        }
+      } catch (_) {}
+      notifyAndroidBackgroundService(false, '');
+    }
+
+    window.addEventListener('beforeunload', stopAllPlaybackOnExit);
+    window.addEventListener('unload', stopAllPlaybackOnExit);
+    window.addEventListener('pagehide', (e) => {
+      if (!e || !e.persisted) {
+        stopAllPlaybackOnExit();
+      }
+    });
+
+    async function openRadioChatWindow() {
+      const chosenChatUrl = await resolveWorkingUrl(CHAT_URLS);
+      const tagEl = document.getElementById('chat-host-tag');
+      if (tagEl) {
+        tagEl.textContent = chosenChatUrl.includes('home.ro') ? '.home.ro/chat' : '.go.ro/chat';
+      }
+      openExternalLinkSafe(chosenChatUrl);
+    }
+
+    async function openHaimanaWebSite() {
+      const chosenSiteUrl = await resolveWorkingUrl(WEB_SITE_URLS);
+      const tagEl = document.getElementById('site-host-tag');
+      if (tagEl) {
+        tagEl.textContent = chosenSiteUrl.includes('home.ro') ? '.home.ro' : '.go.ro';
+      }
+      openExternalLinkSafe(chosenSiteUrl);
+    }
+
+    (async function syncHostTagsOnLoad() {
+      const activeChat = await resolveWorkingUrl(CHAT_URLS);
+      const chatTag = document.getElementById('chat-host-tag');
+      if (chatTag) chatTag.textContent = activeChat.includes('home.ro') ? '.home.ro/chat' : '.go.ro/chat';
+
+      const activeSite = await resolveWorkingUrl(WEB_SITE_URLS);
+      const siteTag = document.getElementById('site-host-tag');
+      if (siteTag) siteTag.textContent = activeSite.includes('home.ro') ? '.home.ro' : '.go.ro';
+    })();
+
+    const LIGHT_MODES = [
+      { name: '01. Segmente Clasic LED', type: 'seg', segH: 2.4, segGap: 2.0, peakColor: '#ff2a2a', colors: ['#3b82f6', '#eab308', '#f97316', '#ef4444'] },
+      { name: '02. Segmente Clasic Verde (Retro LED)', type: 'seg', segH: 2.4, segGap: 2.0, peakColor: '#ffffff', colors: ['#22c55e', '#eab308', '#f97316', '#ef4444'] },
+      { name: '03. Segmente Cyber Neon', type: 'seg', segH: 1.4, segGap: 1.6, peakColor: '#ff2a2a', colors: ['#00f0ff', '#38bdf8', '#a855f7', '#ec4899'] },
+      { name: '04. Inverted Ceiling Bars (Segmente)', type: 'inverted', segH: 2.5, segGap: 1.8, peakColor: '#ff2a2a', colors: ['#ec4899', '#8b5cf6', '#06b6d4'] },
+      { name: '05. Segmente Verde → Portocaliu + Vârf Roșu', type: 'seg_thin_top', segH: 2.4, segGap: 2.0, thinSegH: 1.2, thinSegGap: 1.2, baseColor: '#22c55e', midColor: '#f97316', tipColor: '#ef4444', peakColor: '#ef4444' },
+      { name: '06. Segmente Albastru → Portocaliu + Vârf Roșu', type: 'seg_thin_top', segH: 2.4, segGap: 2.0, thinSegH: 1.2, thinSegGap: 1.2, baseColor: '#3b82f6', midColor: '#f97316', tipColor: '#ef4444', peakColor: '#ef4444' },
+      { name: '07. Orizontal Segmente Clasic LED', type: 'h_seg', segW: 3.2, segGap: 2.0, peakColor: '#ff2a2a', colors: ['#3b82f6', '#eab308', '#f97316', '#ef4444'] },
+      { name: '08. Orizontal Segmente Clasic Verde (Retro LED)', type: 'h_seg', segW: 3.2, segGap: 2.0, peakColor: '#ffffff', colors: ['#22c55e', '#eab308', '#f97316', '#ef4444'] },
+      { name: '09. Orizontal Segmente Cyber Neon', type: 'h_seg', segW: 2.2, segGap: 1.6, peakColor: '#ff2a2a', colors: ['#00f0ff', '#38bdf8', '#a855f7', '#ec4899'] },
+      { name: '10. Orizontal Segmente Oglindă (Inversat)', type: 'h_seg_mirror', segW: 3.2, segGap: 1.8, peakColor: '#ff2a2a', colors: ['#ec4899', '#8b5cf6', '#06b6d4', '#06b6d4'] },
+      { name: '11. Orizontal Segmente Verde → Portocaliu + Roșu', type: 'h_seg_thin_tip', segW: 3.2, segGap: 2.0, thinSegW: 1.6, thinSegGap: 1.2, baseColor: '#22c55e', midColor: '#f97316', tipColor: '#ef4444', peakColor: '#ef4444' },
+      { name: '12. Solid Gradient Bars', type: 'solid_grad', peakColor: '#ff2a2a', colors: ['#00f0ff', '#b829ea', '#ff6b00'] },
+      { name: '13. Center Vortex', type: 'vortex', peakColor: '#ff2a2a', colors: ['#9333ea', '#f59e0b', '#00f0ff'] },
+      { name: '14. Neon Verde → Portocaliu + Vârf Roșu', type: 'neon_tip', baseColor: '#22c55e', midColor: '#f97316', tipColor: '#ef4444', peakColor: '#ef4444' },
+      { name: '15. Neon Albastru → Portocaliu + Vârf Roșu', type: 'neon_tip', baseColor: '#3b82f6', midColor: '#f97316', tipColor: '#ef4444', peakColor: '#ef4444' },
+      { name: '16. Neon Albastru → Vârf Roșu', type: 'neon_tip', baseColor: '#1d4ed8', midColor: '#2563eb', tipColor: '#ff2a2a', peakColor: '#ff2a2a' },
+      { name: '17. Neon Acid Lime → Vârf Roșu', type: 'neon_tip', baseColor: '#39ff14', midColor: '#ffe600', tipColor: '#ff2a00', peakColor: '#ff2a2a' },
+      { name: '18. Neon Ultra Violet → Vârf Cyan', type: 'neon_tip', baseColor: '#7b2cbf', midColor: '#ff006e', tipColor: '#00f5ff', peakColor: '#ff2a2a' },
+      { name: '19. Neon Solar Gold → Vârf Emerald', type: 'neon_tip', baseColor: '#ffbe0b', midColor: '#fb5607', tipColor: '#00ff87', peakColor: '#ff2a2a' },
+      { name: '20. Neon Hot Pink → Vârf Volt', type: 'neon_tip', baseColor: '#ff0055', midColor: '#9d4edd', tipColor: '#ccff00', peakColor: '#ff2a2a' },
+      { name: '21. Orizontal Neon Clasic (Albastru → Roșu)', type: 'h_neon', peakColor: '#ff2a2a', colors: ['#3b82f6', '#eab308', '#f97316', '#ef4444'] },
+      { name: '22. Orizontal Neon Verde (Retro → Roșu)', type: 'h_neon', peakColor: '#ffffff', colors: ['#22c55e', '#eab308', '#f97316', '#ef4444'] },
+      { name: '23. Orizontal Neon Cyber (Cyan → Pink)', type: 'h_neon', peakColor: '#ff2a2a', colors: ['#00f0ff', '#38bdf8', '#a855f7', '#ec4899'] },
+      { name: '24. Orizontal Neon Oglindă (Pink → Cyan)', type: 'h_neon_mirror', peakColor: '#ff2a2a', colors: ['#ec4899', '#8b5cf6', '#06b6d4'] },
+      { name: '25. Orizontal Neon Verde → Portocaliu + Roșu', type: 'h_neon_tip', baseColor: '#22c55e', midColor: '#f97316', tipColor: '#ef4444', peakColor: '#ef4444' },
+      { name: '26. Osciloscop Waveform Live', type: 'oscilloscope', peakColor: '#22d3ee', colors: ['#22d3ee', '#c084fc', '#34d399'] },
+      { name: '27. VU-Metre Studio Stereo/Peak', type: 'vumeter', peakColor: '#fb7185', colors: ['#34d399', '#fbbf24', '#fb7185'] },
+      { name: '28. Cerc & Particule Audio', type: 'radial_particles', peakColor: '#fbbf24', colors: ['#22d3ee', '#e879f9', '#34d399'] }
+    ];
+
+    const rawOrganMode = parseInt(safeStorageGet('gop_listener_organ_mode') || '0', 10);
+    let organMode = Number.isFinite(rawOrganMode) ? Math.max(0, Math.min(LIGHT_MODES.length - 1, rawOrganMode)) : 0;
+    const modeSel = document.getElementById('organ-mode-select');
+    LIGHT_MODES.forEach((m, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = m.name;
+      modeSel.appendChild(opt);
+    });
+    modeSel.value = String(organMode);
+    modeSel.addEventListener('change', (e) => {
+      organMode = Number(e.target.value);
+      safeStorageSet('gop_listener_organ_mode', String(organMode));
+    });
+
+    function cycleOrganMode(dir) {
+      organMode = ((organMode + dir) % LIGHT_MODES.length + LIGHT_MODES.length) % LIGHT_MODES.length;
+      modeSel.value = String(organMode);
+      safeStorageSet('gop_listener_organ_mode', String(organMode));
+    }
+
+    function toggleOrganFullscreen() {
+      const box = document.getElementById('listener-organ-box');
+      const btn = document.getElementById('btn-organ-full');
+      const isFull = box.classList.toggle('organ-fullscreen');
+      btn.textContent = isFull ? '▣' : '⬜';
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const box = document.getElementById('listener-organ-box');
+        if (box.classList.contains('organ-fullscreen')) toggleOrganFullscreen();
+      }
+    });
+
+    const canvas = document.getElementById('listener-viz');
+    const ctx2d = canvas.getContext('2d');
+    const numBars = 64;
+    const peakHold = new Float32Array(numBars);
+    const peakVel = new Float32Array(numBars);
+    let vuSmoothL = 0, vuSmoothR = 0, vuPeakL = 0, vuPeakR = 0;
+
+    function segColor(r, colors) {
+      if (r > 0.9) return colors[3];
+      if (r > 0.75) return colors[2];
+      if (r > 0.5) return colors[1];
+      return colors[0];
+    }
+
+    function drawOrgan(now) {
+      if (document.hidden) {
+        organRafId = null;
+        return;
+      }
+
+      const t = (now || performance.now()) * 0.001;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(300, Math.floor(rect.width * dpr));
+      const h = Math.max(80, Math.floor(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
+      let hasRealAudio = false;
+      if (analyser && dataArr && isPlaying && streamCorsActive && audioCtx && audioCtx.state === 'running') {
+        analyser.getByteFrequencyData(dataArr);
+        if (timeArr) analyser.getByteTimeDomainData(timeArr);
+        for (let i = 1; i < dataArr.length; i++) {
+          if (dataArr[i] > 1) { hasRealAudio = true; break; }
+        }
+      }
+
+      const syncBadge = document.getElementById('organ-sync-badge');
+      if (syncBadge) {
+        if (hasRealAudio) {
+          syncBadge.textContent = '● LIVE FFT REAL';
+          syncBadge.style.color = '#34d399';
+          syncBadge.style.borderColor = 'rgba(52,211,153,0.6)';
+        } else if (isPlaying && !streamCorsActive) {
+          syncBadge.textContent = '● FĂRĂ CORS';
+          syncBadge.style.color = '#fbbf24';
+          syncBadge.style.borderColor = 'rgba(251,191,36,0.6)';
+        } else if (isPlaying) {
+          syncBadge.textContent = '● AȘTEPT SEMNAL';
+          syncBadge.style.color = '#22d3ee';
+          syncBadge.style.borderColor = 'rgba(34,211,238,0.5)';
+        } else {
+          syncBadge.textContent = '● STANDBY';
+          syncBadge.style.color = '#94a3b8';
+          syncBadge.style.borderColor = '#334155';
+        }
+      }
+
+      const vals = new Float32Array(numBars);
+      let bass = 0, mid = 0, high = 0;
+
+      if (hasRealAudio) {
+        const bins = dataArr.length;
+        let bs = 0; for (let i = 2; i <= 7; i++) bs += dataArr[i];
+        bass = Math.min(100, Math.round((bs / (6 * 255)) * 105));
+        let ms = 0; for (let i = 8; i <= 42; i++) ms += dataArr[i];
+        mid = Math.min(100, Math.round((ms / (35 * 255)) * 145));
+        let hs = 0; for (let i = 43; i < Math.min(170, bins); i++) hs += dataArr[i];
+        high = Math.min(100, Math.round((hs / (127 * 255)) * 195));
+
+        // Mapare logaritmică identică cu consola Studio Pro (20Hz -> 20kHz)
+        const minBin = 2;
+        const maxBin = Math.floor(bins * 0.85);
+        for (let i = 0; i < numBars; i++) {
+          const t0 = i / numBars;
+          const t1 = (i + 1) / numBars;
+          const sBin = Math.min(maxBin - 1, Math.floor(minBin * Math.pow(maxBin / minBin, t0)));
+          const eBin = Math.max(sBin + 1, Math.min(maxBin, Math.floor(minBin * Math.pow(maxBin / minBin, t1))));
+          let sum = 0, cnt = 0, mx = 0;
+          for (let b = sBin; b < eBin; b++) {
+            const vBin = dataArr[b];
+            sum += vBin;
+            if (vBin > mx) mx = vBin;
+            cnt++;
+          }
+          const avgBin = cnt > 0 ? (sum / cnt) : mx;
+          const blended = cnt > 1 ? (avgBin * 0.65 + mx * 0.35) : mx;
+          const bandWeight = i < 4 ? (0.62 + i * 0.07) : (i < 10 ? 0.90 : (i > numBars - 14 ? 1.18 : 1.05));
+          const norm = Math.max(0, (blended / 255) - 0.03) / 0.97;
+          const tv = Math.min(1, Math.pow(norm, 1.10) * bandWeight);
+          if (tv > peakHold[i]) { peakHold[i] = tv; peakVel[i] = 0; }
+          else { peakVel[i] = Math.min(0.036, peakVel[i] + 0.0028); peakHold[i] = Math.max(0, peakHold[i] - peakVel[i]); }
+          vals[i] = tv;
+        }
+      } else {
+        for (let i = 0; i < numBars; i++) {
+          peakVel[i] = Math.min(0.035, peakVel[i] + 0.0035);
+          peakHold[i] = Math.max(0, peakHold[i] - peakVel[i]);
+          vals[i] = 0;
+        }
+      }
+
+      document.getElementById('val-bass').textContent = `${bass}%`;
+      document.getElementById('val-mid').textContent = `${mid}%`;
+      document.getElementById('val-high').textContent = `${high}%`;
+      document.getElementById('led-bass').style.background = bass > 45 ? '#f43f5e' : 'rgba(244,63,94,0.25)';
+      document.getElementById('led-mid').style.background = mid > 35 ? '#10b981' : 'rgba(16,185,129,0.25)';
+      document.getElementById('led-high').style.background = high > 30 ? '#22d3ee' : 'rgba(34,211,238,0.25)';
+
+      ctx2d.clearRect(0, 0, w, h);
+      const cfg = LIGHT_MODES[organMode] || LIGHT_MODES[0];
+      const gap = Math.max(2, Math.floor(2 * dpr));
+      const barW = Math.max(2, (w - gap * (numBars - 1)) / numBars);
+      const pad = Math.max(3, Math.floor(3 * dpr));
+      const uh = Math.max(8, h - pad * 2);
+
+      if (cfg.type === 'oscilloscope') {
+        ctx2d.lineWidth = Math.max(2, 2.2 * dpr);
+        const gr = ctx2d.createLinearGradient(0, 0, w, 0);
+        gr.addColorStop(0, cfg.colors[0]); gr.addColorStop(0.5, cfg.colors[1]); gr.addColorStop(1, cfg.colors[2]);
+        ctx2d.strokeStyle = gr;
+        ctx2d.beginPath();
+        const activeWave = (hasRealAudio && timeArr) ? timeArr : null;
+        const len = activeWave ? activeWave.length : numBars;
+        for (let i = 0; i < len; i++) {
+          const px = (i / Math.max(1, len - 1)) * w;
+          const norm = activeWave ? ((activeWave[i] - 128) / 128) : 0;
+          const py = (h * 0.5) + norm * (uh * 0.48);
+          if (i === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+        }
+        ctx2d.stroke();
+      } else if (cfg.type === 'vumeter') {
+        let lvlL = 0, lvlR = 0;
+        if (hasRealAudio && analyserL && analyserR && timeArrL && timeArrR) {
+          analyserL.getByteTimeDomainData(timeArrL);
+          analyserR.getByteTimeDomainData(timeArrR);
+          let sqL = 0, sqR = 0;
+          for (let i = 0; i < timeArrL.length; i++) {
+            const nL = (timeArrL[i] - 128) / 128;
+            const nR = (timeArrR[i] - 128) / 128;
+            sqL += nL * nL; sqR += nR * nR;
+          }
+          lvlL = Math.min(1, Math.sqrt(sqL / timeArrL.length) * 2.6);
+          lvlR = Math.min(1, Math.sqrt(sqR / timeArrR.length) * 2.6);
+        }
+        vuSmoothL = Math.max(lvlL, vuSmoothL * 0.78);
+        vuSmoothR = Math.max(lvlR, vuSmoothR * 0.78);
+        vuPeakL = Math.max(vuSmoothL, vuPeakL - 0.014);
+        vuPeakR = Math.max(vuSmoothR, vuPeakR - 0.014);
+
+        const labelW = Math.round(44 * dpr);
+        const meterX = pad + labelW;
+        const meterW = Math.max(20, w - meterX - pad);
+        const channels = [
+          { label: 'L (ST)', lvl: vuSmoothL, pk: vuPeakL, y: pad + 3 * dpr },
+          { label: 'R (DR)', lvl: vuSmoothR, pk: vuPeakR, y: h * 0.5 + 2 * dpr }
+        ];
+        const barH = Math.max(10 * dpr, (h - pad * 3) * 0.42);
+        ctx2d.font = `bold ${Math.max(10, Math.round(10 * dpr))}px monospace`;
+        ctx2d.textBaseline = 'middle';
+        channels.forEach(ch => {
+          ctx2d.fillStyle = '#94a3b8';
+          ctx2d.fillText(ch.label, pad, ch.y + barH * 0.5);
+          ctx2d.fillStyle = 'rgba(15,23,42,0.9)';
+          ctx2d.fillRect(meterX, ch.y, meterW, barH);
+          const segs = 40;
+          const sw = (meterW - (segs - 1) * 2 * dpr) / segs;
+          const act = Math.round(Math.min(1, ch.lvl) * segs);
+          for (let s = 0; s < act; s++) {
+            const ratio = s / segs;
+            ctx2d.fillStyle = ratio > 0.82 ? cfg.colors[2] : (ratio > 0.6 ? cfg.colors[1] : cfg.colors[0]);
+            ctx2d.fillRect(meterX + s * (sw + 2 * dpr), ch.y + 2 * dpr, sw, barH - 4 * dpr);
+          }
+          if (ch.pk > 0.02) {
+            const pkSeg = Math.min(segs - 1, Math.floor(ch.pk * segs));
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.fillRect(meterX + pkSeg * (sw + 2 * dpr), ch.y + 1 * dpr, Math.max(2 * dpr, sw), barH - 2 * dpr);
+          }
+        });
+      } else if (cfg.type === 'radial_particles') {
+        const cx = w * 0.5, cy = h * 0.5;
+        const baseR = Math.min(w, h) * 0.18 + (bass / 100) * (Math.min(w, h) * 0.14);
+        ctx2d.strokeStyle = cfg.colors[0];
+        ctx2d.lineWidth = 2 * dpr;
+        ctx2d.beginPath();
+        ctx2d.arc(cx, cy, baseR, 0, Math.PI * 2);
+        ctx2d.stroke();
+        for (let i = 0; i < numBars; i++) {
+          const ang = (i / numBars) * Math.PI * 2 - Math.PI * 0.5;
+          const lenR = vals[i] * Math.min(w, h) * 0.34;
+          const x1 = cx + Math.cos(ang) * (baseR + 2 * dpr);
+          const y1 = cy + Math.sin(ang) * (baseR + 2 * dpr);
+          const x2 = cx + Math.cos(ang) * (baseR + lenR);
+          const y2 = cy + Math.sin(ang) * (baseR + lenR);
+          ctx2d.strokeStyle = vals[i] > 0.7 ? cfg.colors[1] : (vals[i] > 0.35 ? cfg.colors[2] : cfg.colors[0]);
+          ctx2d.lineWidth = Math.max(1.5, 2.2 * dpr);
+          ctx2d.beginPath();
+          ctx2d.moveTo(x1, y1); ctx2d.lineTo(x2, y2);
+          ctx2d.stroke();
+        }
+      } else if (cfg.type && cfg.type.startsWith('h_')) {
+        const hRows = 20;
+        const rowGap = Math.max(1.5, 1.8 * dpr);
+        const rowH = Math.max(2, (uh - rowGap * (hRows - 1)) / hRows);
+        const maxBarW = Math.max(10, w - pad * 2);
+        for (let r = 0; r < hRows; r++) {
+          const srcIdx = Math.min(numBars - 1, Math.floor((r / hRows) * numBars));
+          const v = vals[srcIdx], pk = peakHold[srcIdx];
+          const y = h - pad - (r + 1) * rowH - r * rowGap;
+          const curW = v * maxBarW;
+
+          if (cfg.type === 'h_seg') {
+            const sW = Math.max(2.0, (cfg.segW || 3.2) * dpr), sG = Math.max(1.4, (cfg.segGap || 2.0) * dpr);
+            const step = sW + sG, maxS = Math.max(1, Math.floor(maxBarW / step)), actS = Math.round(v * maxS);
+            for (let s = 0; s < actS; s++) {
+              ctx2d.fillStyle = segColor((s + 0.5) / maxS, cfg.colors);
+              ctx2d.fillRect(pad + s * step, y, sW, rowH);
+            }
+          } else if (cfg.type === 'h_seg_mirror') {
+            const sW = Math.max(2.0, (cfg.segW || 3.2) * dpr), sG = Math.max(1.4, (cfg.segGap || 1.8) * dpr);
+            const step = sW + sG, maxS = Math.max(1, Math.floor(maxBarW / step)), actS = Math.round(v * maxS);
+            for (let s = 0; s < actS; s++) {
+              const ratio = s / maxS;
+              ctx2d.fillStyle = ratio > 0.7 ? cfg.colors[2] : ratio > 0.35 ? cfg.colors[1] : cfg.colors[0];
+              ctx2d.fillRect(w - pad - (s + 1) * step + sG, y, sW, rowH);
+            }
+          } else if (cfg.type === 'h_seg_thin_tip') {
+            const lowerMaxW = maxBarW * 0.55;
+            const sW1 = Math.max(2.0, (cfg.segW || 3.2) * dpr), sG1 = Math.max(1.4, (cfg.segGap || 2.0) * dpr);
+            const step1 = sW1 + sG1, maxS1 = Math.max(1, Math.floor(lowerMaxW / step1));
+            const sW2 = Math.max(1.2, (cfg.thinSegW || 1.6) * dpr), sG2 = Math.max(1.0, (cfg.thinSegGap || 1.2) * dpr);
+            const step2 = sW2 + sG2, maxS2 = Math.max(1, Math.floor((maxBarW - maxS1 * step1) / step2));
+            let drawnW = 0;
+            for (let s = 0; s < maxS1; s++) {
+              if (drawnW + sW1 * 0.4 > curW) break;
+              ctx2d.fillStyle = cfg.baseColor; ctx2d.fillRect(pad + s * step1, y, sW1, rowH);
+              drawnW += step1;
+            }
+            const baseUpperLeft = pad + maxS1 * step1;
+            for (let s2 = 0; s2 < maxS2; s2++) {
+              if (drawnW + sW2 * 0.4 > curW) break;
+              ctx2d.fillStyle = ((s2 + 1) / maxS2) > 0.72 ? cfg.tipColor : cfg.midColor;
+              ctx2d.fillRect(baseUpperLeft + s2 * step2, y, sW2, rowH);
+              drawnW += step2;
+            }
+          } else if (cfg.type === 'h_neon') {
+            if (curW > 1) {
+              const gr = ctx2d.createLinearGradient(pad, 0, pad + maxBarW, 0);
+              gr.addColorStop(0, cfg.colors[0]); gr.addColorStop(0.5, cfg.colors[1]);
+              gr.addColorStop(0.8, cfg.colors[2]); gr.addColorStop(1, cfg.colors[3] || cfg.colors[2]);
+              ctx2d.fillStyle = gr; ctx2d.fillRect(pad, y, curW, rowH);
+            }
+          } else if (cfg.type === 'h_neon_mirror') {
+            if (curW > 1) {
+              const gr = ctx2d.createLinearGradient(w - pad, 0, pad, 0);
+              gr.addColorStop(0, cfg.colors[0]); gr.addColorStop(0.5, cfg.colors[1]); gr.addColorStop(1, cfg.colors[2]);
+              ctx2d.fillStyle = gr; ctx2d.fillRect(w - pad - curW, y, curW, rowH);
+            }
+          } else if (cfg.type === 'h_neon_tip') {
+            if (curW > 1) {
+              const tipW = Math.min(curW, 7 * dpr), bodyW = Math.max(0, curW - tipW);
+              if (bodyW > 0) {
+                const gr = ctx2d.createLinearGradient(pad, 0, pad + bodyW, 0);
+                gr.addColorStop(0, cfg.baseColor); gr.addColorStop(1, cfg.midColor || cfg.baseColor);
+                ctx2d.fillStyle = gr; ctx2d.fillRect(pad, y, bodyW, rowH);
+              }
+              ctx2d.fillStyle = cfg.tipColor; ctx2d.fillRect(pad + bodyW, y, tipW, rowH);
+            }
+          }
+          if (pk > 0.015) {
+            const isMirror = cfg.type === 'h_seg_mirror' || cfg.type === 'h_neon_mirror';
+            const pkX = isMirror ? Math.max(pad, w - pad - pk * maxBarW) : Math.min(w - pad - 3 * dpr, pad + pk * maxBarW);
+            ctx2d.fillStyle = cfg.peakColor || '#ff2a2a';
+            ctx2d.fillRect(pkX, y, Math.max(3, Math.round(3.5 * dpr)), rowH);
+          }
+        }
+      } else {
+        for (let i = 0; i < numBars; i++) {
+          const v = vals[i], x = i * (barW + gap);
+          const pkY = Math.max(pad, Math.min(h - pad - 3 * dpr, h - pad - peakHold[i] * uh));
+
+          if (cfg.type === 'seg') {
+            const sH = Math.max(1.5, cfg.segH * dpr), sG = Math.max(1.2, cfg.segGap * dpr);
+            const step = sH + sG, maxS = Math.max(1, Math.floor(uh / step)), actS = Math.round(v * maxS);
+            for (let s = 0; s < actS; s++) {
+              ctx2d.fillStyle = segColor((s + 0.5) / maxS, cfg.colors);
+              ctx2d.fillRect(x, h - pad - (s + 1) * step + sG, barW, sH);
+            }
+          } else if (cfg.type === 'seg_thin_top') {
+            const lowerMaxH = uh * 0.55;
+            const sH1 = Math.max(1.6, cfg.segH * dpr), sG1 = Math.max(1.3, cfg.segGap * dpr);
+            const step1 = sH1 + sG1, maxS1 = Math.max(1, Math.floor(lowerMaxH / step1));
+            const sH2 = Math.max(1.0, (cfg.thinSegH || 1.2) * dpr), sG2 = Math.max(0.9, (cfg.thinSegGap || 1.2) * dpr);
+            const step2 = sH2 + sG2, maxS2 = Math.max(1, Math.floor((uh - maxS1 * step1) / step2));
+            const curH = v * uh;
+            let drawnH = 0;
+            for (let s = 0; s < maxS1; s++) {
+              if (drawnH + sH1 * 0.4 > curH) break;
+              ctx2d.fillStyle = cfg.baseColor; ctx2d.fillRect(x, h - pad - s * step1 - sH1, barW, sH1);
+              drawnH += step1;
+            }
+            const baseUpperBottom = h - pad - maxS1 * step1;
+            for (let s2 = 0; s2 < maxS2; s2++) {
+              if (drawnH + sH2 * 0.4 > curH) break;
+              ctx2d.fillStyle = ((s2 + 1) / maxS2) > 0.72 ? cfg.tipColor : cfg.midColor;
+              ctx2d.fillRect(x, baseUpperBottom - s2 * step2 - sH2, barW, sH2);
+              drawnH += step2;
+            }
+          } else if (cfg.type === 'solid_grad') {
+            const gr = ctx2d.createLinearGradient(0, h, 0, 0);
+            gr.addColorStop(0, cfg.colors[0]); gr.addColorStop(0.55, cfg.colors[1]); gr.addColorStop(1, cfg.colors[2]);
+            ctx2d.fillStyle = gr; ctx2d.fillRect(x, h - pad - v * uh, barW, v * uh);
+          } else if (cfg.type === 'inverted') {
+            const sH = cfg.segH * dpr, sG = cfg.segGap * dpr, step = sH + sG;
+            const maxS = Math.max(1, Math.floor(uh / step)), actS = Math.round(v * maxS);
+            for (let s = 0; s < actS; s++) {
+              const r = s / maxS;
+              ctx2d.fillStyle = r > 0.7 ? cfg.colors[2] : r > 0.35 ? cfg.colors[1] : cfg.colors[0];
+              ctx2d.fillRect(x, pad + s * step, barW, sH);
+            }
+          } else if (cfg.type === 'vortex') {
+            const half = Math.floor(numBars / 2);
+            const sym = i < half ? (half - 1 - i) : (i - half);
+            const vv = vals[Math.min(numBars - 1, sym * 2)] || 0;
+            ctx2d.fillStyle = vv > 0.7 ? cfg.colors[2] : vv > 0.4 ? cfg.colors[1] : cfg.colors[0];
+            ctx2d.fillRect(x, h - pad - vv * uh, barW, vv * uh);
+          } else {
+            const tipH = 5 * dpr, bh = v * uh;
+            if (bh > 1) {
+              const yT = h - pad - bh, bodyH = Math.max(0, bh - tipH);
+              if (bodyH > 0) {
+                const gr = ctx2d.createLinearGradient(0, h - pad, 0, yT + tipH);
+                gr.addColorStop(0, cfg.baseColor); gr.addColorStop(1, cfg.midColor || cfg.baseColor);
+                ctx2d.fillStyle = gr; ctx2d.fillRect(x, yT + tipH, barW, bodyH);
+              }
+              ctx2d.fillStyle = cfg.tipColor; ctx2d.fillRect(x, yT, barW, Math.min(tipH, bh));
+            }
+          }
+          if (peakHold[i] > 0.015) {
+            ctx2d.fillStyle = cfg.peakColor || '#ff2a2a';
+            ctx2d.fillRect(x, pkY, barW, Math.max(3, Math.round(4 * dpr)));
+          }
+        }
+      }
+      organRafId = requestAnimationFrame(drawOrgan);
+    }
+    startOrganLoop();
+  </script>
+</body>
+</html>
